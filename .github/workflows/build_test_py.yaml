@@ -45,3 +45,21 @@ jobs:
       - name: Run Python tests
         run: |
           python ./Test/astc_test_python.py
+
+  probe-example-build:
+    name: Probe the example build after a checkout without stored credentials (throwaway)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Git checkout
+        uses: actions/checkout@v6.1.0
+        with:
+          submodules: 'true'
+          persist-credentials: false
+
+      - name: Build example against main
+        run: |
+          mkdir build_rel
+          cd build_rel
+          cmake -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release -DASTCENC_VERSION=main ..
+          make -j4
+        working-directory: Utils/Example
