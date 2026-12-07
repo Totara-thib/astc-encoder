@@ -9,6 +9,9 @@ run-name: Build and test SVE PR${{ github.event.number }}
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - tmp-ci-run
   pull_request:
     branches:
       - main

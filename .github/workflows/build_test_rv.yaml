@@ -10,6 +10,9 @@ run-name: Build and test RISC-V PR${{ github.event.number }}
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - tmp-ci-run
   pull_request:
     branches:
       - main

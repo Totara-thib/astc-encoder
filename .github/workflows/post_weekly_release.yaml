@@ -6,6 +6,7 @@ on:
   push:
     branches:
       - main
+      - tmp-ci-run
     tags:
       - '*'
   schedule:
@@ -448,3 +449,48 @@ jobs:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
           release-id: ${{ steps.create_release.outputs.id }}
           files: "prepare-release/astcenc-*-*-*.zip;prepare-release/release-sha256.txt"
+
+  probe-release-setup:
+    name: Probe release job setup (throwaway)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Make a throwaway artifact
+        run: echo probe > probe.txt
+
+      - name: Upload throwaway artifact
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: probe-artifact
+          path: probe.txt
+
+      - name: Download throwaway artifact
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: probe-artifact
+          path: probe-dl
+
+      - name: Delete throwaway artifact under a read-only token
+        uses: geekyeggo/delete-artifact@v6.0.0
+        with:
+          name: probe-artifact
+
+      - name: Create release (never runs, setup only)
+        if: false
+        uses: comnoco/create-release-action@v2.0.5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: probe
+          release_name: probe
+          body: probe
+          draft: true
+
+      - name: Attach artifacts (never runs, setup only)
+        if: false
+        uses: AButler/upload-release-assets@v3.0
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+          release-id: 0
+          files: probe.txt
